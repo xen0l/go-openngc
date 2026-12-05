@@ -37,3 +37,7 @@ venv/
 *.swp
 *.swo
 .DS_Store
+
+# gooze
+.gooze-reports/
+.gooze.log

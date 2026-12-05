@@ -103,6 +103,10 @@ Build files in this order; after each: `rtk go build ./...` + `rtk go vet ./...`
 - **Property tests**: load `testdata/objects.json`, unmarshal, assert struct fields match PyOngc reference values
 - **Error tests**: bad name → `ObjectNotFound`; bad coords → `InvalidCoordinates`
 - **Test-first for bugs**: write failing test, verify it fails, then fix
+- **Mutation testing** ([gooze](https://gooze.dev), settings in `gooze.yaml`): after each change, run gooze on every Go file you edited, only on the functions you changed in it, until no mutant survives:
+  `gooze run --run '^(angularSep|decBandIndex)$' ./ongc/spatial.go`, then `gooze report view -o .gooze-reports/run`.
+  Before pushing, check all changed lines as CI does: `gooze run --diff origin/main ./...` (fails under 80% killed).
+  For a survivor, add the missing test or simplify code that does more than any test needs.
 - **Generate fixtures**: `pip install pyongc && python scripts/generate_testdata.py` (requires PyOngc installed)
 - **Catalog update flow**: updating `ongc/data/*.csv` to a newer OpenNGC version requires: (1) `make gen` to regenerate `ongc/catalog_generated.go`, and (2) regenerate test fixtures against PyOngc 1.2.0 code + new data — `pip install pyongc==1.2.0`, overwrite its bundled `ongc.db` via upstream `createdb.py` pointed at the new CSVs, patch `DBDATE` in its `__init__.py`, then `python scripts/generate_testdata.py`.
 
